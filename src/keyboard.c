@@ -1538,11 +1538,10 @@ adjust_point_for_property (ptrdiff_t last_pt, bool modified)
 	      || (beg <= PT && STRINGP (val) && SCHARS (val) == 0)))
 	{
 	  eassert (end > PT);
-	  SET_PT (PT < last_pt
-		  ? (STRINGP (val) && SCHARS (val) == 0
-		     ? max (beg - 1, BEGV)
-		     : beg)
-		  : end);
+	  if (PT < last_pt)
+	    SET_PT (max (beg - (STRINGP (val) && SCHARS (val) == 0 ? 1 : 0), BEGV));
+	  else
+	    SET_PT (min (end, ZV));
 	  check_composition = check_invisible = true;
 	}
       check_display = false;
