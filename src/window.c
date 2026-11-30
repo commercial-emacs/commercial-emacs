@@ -6236,12 +6236,12 @@ window_scroll_line_based (Lisp_Object window, int n, bool whole, bool noerror)
 	  || !SYMBOLP (KVAR (current_kboard, Vlast_command))
 	  || NILP (Fget (KVAR (current_kboard, Vlast_command), Qscroll_command)))
 	{
-	  struct position posit
-	    = *compute_motion (startpos, startbyte, 0, 0, false,
-			       PT, ht, 0, -1, w->hscroll, 0, w);
-
-	  window_scroll_preserve_vpos = posit.vpos;
-	  window_scroll_preserve_hpos = posit.hpos + w->hscroll;
+	  int trunc_glyph = (w->hscroll > 0 ? 1 : 0);
+	  struct position psn = *compute_motion (startpos, startbyte, 0,
+						 -w->hscroll + trunc_glyph, false,
+						 PT, ht, 0, -1, w->hscroll, 0, w);
+	  window_scroll_preserve_vpos = psn.vpos;
+	  window_scroll_preserve_hpos = psn.hpos - trunc_glyph;
 	}
 
       original_pos = Fcons (make_fixnum (window_scroll_preserve_hpos),
