@@ -113,10 +113,6 @@ static EMACS_INT sequence_number;
 /* Used by the function window_scroll_pixel_based.  */
 static int window_scroll_pixel_based_preserve_x;
 static int window_scroll_pixel_based_preserve_y;
-
-/* Same for window_scroll_line_based.  */
-static EMACS_INT window_scroll_preserve_hpos;
-static EMACS_INT window_scroll_preserve_vpos;
 
 static void
 CHECK_WINDOW_CONFIGURATION (Lisp_Object x)
@@ -6218,7 +6214,8 @@ window_scroll_line_based (Lisp_Object window, int n, bool whole, bool noerror)
   Lisp_Object bolp;
   ptrdiff_t startpos = marker_position (w->start);
   ptrdiff_t startbyte = marker_byte_position (w->start);
-  Lisp_Object original_pos = Qnil;
+  EMACS_INT window_scroll_preserve_hpos = -1;
+  EMACS_INT window_scroll_preserve_vpos = -1;
   const bool adjust_old_pointm = !NILP (Fequal (Fwindow_point (window),
 						Fwindow_old_point (window)));
 
@@ -6243,9 +6240,6 @@ window_scroll_line_based (Lisp_Object window, int n, bool whole, bool noerror)
 	  window_scroll_preserve_vpos = psn.vpos;
 	  window_scroll_preserve_hpos = psn.hpos - trunc_glyph;
 	}
-
-      original_pos = Fcons (make_fixnum (window_scroll_preserve_hpos),
-			    make_fixnum (window_scroll_preserve_vpos));
     }
 
   XSETFASTINT (tem, PT);
@@ -6284,12 +6278,14 @@ window_scroll_line_based (Lisp_Object window, int n, bool whole, bool noerror)
       wset_update_mode_line (w);
       w->start_dirty = true;
 
-      if (!NILP (Vscroll_preserve_screen_position)
+      if (window_scroll_preserve_hpos != -1
 	  && margin == 0
 	  && (whole || !EQ (Vscroll_preserve_screen_position, Qt)))
 	{
 	  SET_PT_BOTH (pos, pos_byte);
-	  Fvertical_motion (original_pos, window, Qnil);
+	  Fvertical_motion (Fcons (make_fixnum (window_scroll_preserve_hpos),
+				   make_fixnum (window_scroll_preserve_vpos)),
+			    window, Qnil);
 	}
       /* If we scrolled forward, put point enough lines down
 	 that it is outside the scroll margin.  */
@@ -6309,7 +6305,7 @@ window_scroll_line_based (Lisp_Object window, int n, bool whole, bool noerror)
 	  if (top_margin <= marker_position (opoint_marker))
 	    SET_PT_BOTH (marker_position (opoint_marker),
 			 marker_byte_position (opoint_marker));
-	  else if (!NILP (Vscroll_preserve_screen_position))
+	  else if (window_scroll_preserve_hpos != -1)
 	    {
 	      int nlines = window_scroll_preserve_vpos;
 
@@ -6344,7 +6340,7 @@ window_scroll_line_based (Lisp_Object window, int n, bool whole, bool noerror)
 			 marker_byte_position (opoint_marker));
 	  else
 	    {
-	      if (!NILP (Vscroll_preserve_screen_position))
+	      if (window_scroll_preserve_hpos != -1)
 		{
 		  int nlines = window_scroll_preserve_vpos;
 
@@ -8451,8 +8447,6 @@ static void init_window_once_for_pdumper (void)
 {
   window_scroll_pixel_based_preserve_x = -1;
   window_scroll_pixel_based_preserve_y = -1;
-  window_scroll_preserve_hpos = -1;
-  window_scroll_preserve_vpos = -1;
   PDUMPER_IGNORE (sequence_number);
 
   PDUMPER_RESET_LV (minibuf_window, Qnil);
