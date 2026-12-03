@@ -4613,10 +4613,11 @@ process_mark_stack (ptrdiff_t base_sp)
 	case Lisp_Symbol:
 	  {
 	    struct Lisp_Symbol *ptr = XSYMBOL (*objp);
+	  nextsym:
 	    if (symbol_marked_p (ptr))
 	      break; /* !!! */
 	    else if (!builtin_lisp_symbol_p (ptr))
-	      eassert (check_live (xpntr, MEM_TYPE_SYMBOL));
+	      eassert (check_live (ptr, MEM_TYPE_SYMBOL));
 	    eassert (valid_lisp_object_p (ptr->u.s.function));
 	    set_symbol_marked (ptr);
 	    mark_stack_push (&ptr->u.s.function);
@@ -4629,11 +4630,8 @@ process_mark_stack (ptrdiff_t base_sp)
 		mark_stack_push (&ptr->u.s.val.value);
 		break;
 	      case SYMBOL_VARALIAS:
-		{
-		  Lisp_Object tem = make_lisp_ptr (SYMBOL_ALIAS (ptr),
-						   Lisp_Symbol);
-		  mark_stack_push (&tem);
-		}
+		mark_automatic_object (make_lisp_ptr (SYMBOL_ALIAS (ptr),
+						      Lisp_Symbol));
 		break;
 	      case SYMBOL_LOCAL_SOMEWHERE:
 	      case SYMBOL_FORWARDED:
@@ -4648,12 +4646,9 @@ process_mark_stack (ptrdiff_t base_sp)
 	      }
 
 	    gc_process_string (&ptr->u.s.name);
-
-	    if (ptr->u.s.next)
-	      {
-		Lisp_Object tem = make_lisp_ptr (ptr->u.s.next, Lisp_Symbol);
-		mark_stack_push (&tem);
-	      }
+	    ptr = ptr->u.s.next;
+	    if (ptr)
+	      goto nextsym;
 	  }
 	  break;
 	case Lisp_Cons:
