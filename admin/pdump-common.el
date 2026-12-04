@@ -272,13 +272,13 @@
 ;; Used by `kill-buffer', for instance.
 (load "emacs-lisp/rmc")
 
-;; Load language-specific files.
+;; Load files defining language environments; helpers are autoloaded.
 (dolist (path load-path)
   (when (equal "language" (file-name-nondirectory path))
     (dolist (el-file (directory-files path nil "\\.el$"))
-      (unless (> (file-attribute-size
-                  (file-attributes (expand-file-name el-file path)))
-                 100000) ;Big ones are autoloaded
+      (when (with-temp-buffer
+              (insert-file-contents (expand-file-name el-file path))
+              (search-forward "(set-language-info-alist" nil t))
         (load (concat "language/" (file-name-sans-extension el-file)))))))
 
 ;; This file doesn't exist when building a development version of Emacs
