@@ -5524,7 +5524,6 @@ init_alloc_once (void)
   /* Nothing can be malloc'd until init_runtime().  */
   pdumper_do_now_and_after_load (init_runtime);
 
-  update_bytes_between_gc ();
   verify_alloca ();
   init_strings ();
   init_vectors ();
@@ -5550,6 +5549,7 @@ init_runtime (void)
   vector_free_lists = xzalloc (VBLOCK_NFREE_LISTS * sizeof (struct Lisp_Vector *));
   init_finalizer_list (&finalizers);
   init_finalizer_list (&doomed_finalizers);
+  update_bytes_between_gc ();
 }
 
 void
