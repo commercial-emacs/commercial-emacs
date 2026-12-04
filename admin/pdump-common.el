@@ -276,9 +276,10 @@
 (dolist (path load-path)
   (when (equal "language" (file-name-nondirectory path))
     (dolist (el-file (directory-files path nil "\\.el$"))
-      (let ((lang (file-name-sans-extension el-file)))
-        (unless (member lang '("thai-word" "hanja-util")) ;Big, loaded on demand
-          (load (concat "language/" lang)))))))
+      (unless (> (file-attribute-size
+                  (file-attributes (expand-file-name el-file path)))
+                 100000) ;Big ones are autoloaded
+        (load (concat "language/" (file-name-sans-extension el-file)))))))
 
 ;; This file doesn't exist when building a development version of Emacs
 ;; from the repository.  It is generated just after temacs is built.
