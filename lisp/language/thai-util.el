@@ -242,7 +242,12 @@ positions (integers or markers) specifying the region."
 	  (compose-glyph-string-relative gstring 0 i 0.1)))))
 
 ;; Thai-word-mode requires functions in the feature `thai-word'.
-(require 'thai-word)
+(autoload 'thai-forward-word "thai-word" nil t)
+(autoload 'thai-backward-word "thai-word" nil t)
+(autoload 'thai-kill-word "thai-word" nil t)
+(autoload 'thai-backward-kill-word "thai-word" nil t)
+(autoload 'thai-transpose-words "thai-word" nil t)
+(autoload 'thai-fill-find-break-point "thai-word")
 
 (defvar-keymap thai-word-mode-map
   :doc "Keymap for `thai-word-mode'."
