@@ -97,6 +97,13 @@ struct cursor_pos
   int hpos, vpos;
 };
 
+enum window_start_on_redisplay
+  {
+    WINDOW_START_NONE,
+    WINDOW_START_BESPOKE,
+    WINDOW_START_CONSIDER_BESPOKE
+  };
+
 struct window
   {
     /* This is for Lisp; the terminal code does not refer to it.  */
@@ -388,8 +395,8 @@ struct window
        was the beginning of a line when it was chosen.  */
     bool_bf start_at_line_beg : 1;
 
-    /* Dirty bit: w->start was externally set; redisplay must align to it.  */
-    bool_bf start_dirty : 1;
+    /* Whether to preserve point when aligning to new window start.  */
+    enum window_start_on_redisplay start_instruct;
 
     /* True means the cursor is currently displayed.  This can be
        set to zero by functions overpainting the cursor image.  */

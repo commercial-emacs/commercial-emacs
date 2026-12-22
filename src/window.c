@@ -1934,9 +1934,9 @@ Returns POS.  */)
   set_marker_restricted (w->start, pos, w->contents);
   w->start_at_line_beg = false; /* 1991 Blandy won't presume clean linebreak */
   if (NILP (noforce))
-    w->start_dirty = true;
+    w->start_instruct = WINDOW_START_BESPOKE;
   wset_update_mode_line (w);
-  w->window_end_valid = false; /* Bug#15957 */
+  w->window_end_valid = false; /* Bug#15957  */
   wset_redisplay (w);
   return pos;
 }
@@ -3596,8 +3596,8 @@ window-start value is reasonable when this function is called.  */)
 				    || FETCH_BYTE (pos.bytepos - 1) == '\n');
 	  /* We need to do this, so that the window-scroll-functions
 	     get called.  */
-	  if (!w->start_dirty)
-	    w->start_dirty = true;
+	  if (w->start_instruct == WINDOW_START_NONE)
+	    w->start_instruct = WINDOW_START_CONSIDER_BESPOKE;
 
 	  /* Reset the vscroll, as redisplay will not.  */
 	  w->vscroll = 0;
@@ -4247,7 +4247,7 @@ set_window_buffer (Lisp_Object window, Lisp_Object buffer,
 			     make_fixnum (b->last_window_start),
 			     buffer);
       w->start_at_line_beg = false;
-      w->start_dirty = false;
+      w->start_instruct = WINDOW_START_NONE;
       /* Flush the base_line cache since it applied to another buffer.  */
       w->base_line_number = 0;
     }
@@ -5886,7 +5886,7 @@ window_scroll_pixel_based (Lisp_Object window, int n, bool whole, bool noerror)
 					 w->contents);
 		  w->start_at_line_beg = true;
 		  wset_update_mode_line (w);
-		  w->start_dirty = true;
+		  w->start_instruct = WINDOW_START_BESPOKE;
 		  return; /* !!! */
 		}
 	    }
@@ -6038,7 +6038,7 @@ window_scroll_pixel_based (Lisp_Object window, int n, bool whole, bool noerror)
 	(pos == BEGV || FETCH_BYTE (marker_byte_position (w->start) - 1) == '\n');
       wset_update_mode_line (w);
       /* Instruct redisplay_window to run window-scroll-functions.  */
-      w->start_dirty = true;
+      w->start_instruct = WINDOW_START_BESPOKE;
     }
 
   /* We desire current_y = 0 at the window start.  */
@@ -6276,7 +6276,7 @@ window_scroll_line_based (Lisp_Object window, int n, bool whole, bool noerror)
       set_marker_restricted_both (w->start, w->contents, pos, pos_byte);
       w->start_at_line_beg = !NILP (bolp);
       wset_update_mode_line (w);
-      w->start_dirty = true;
+      w->start_instruct = WINDOW_START_BESPOKE;
 
       if (window_scroll_preserve_hpos != -1
 	  && margin == 0
@@ -6820,8 +6820,8 @@ and redisplay normally--don't erase and redraw the frame.  */)
 
   w->vscroll = 0;
   w->window_end_valid = false;
-  if (!w->start_dirty)
-    w->start_dirty = true;
+  if (w->start_instruct == WINDOW_START_NONE)
+    w->start_instruct = WINDOW_START_CONSIDER_BESPOKE;
 
   w->start_at_line_beg = (bytepos == BEGV_BYTE
 			  || FETCH_BYTE (bytepos - 1) == '\n');
@@ -6907,7 +6907,7 @@ from the top of the window.  */)
       Fvertical_motion (make_fixnum (- (height / 2)), window, Qnil);
       set_marker_both (w->start, w->contents, PT, PT_BYTE);
       w->start_at_line_beg = !NILP (Fbolp ());
-      w->start_dirty = true;
+      w->start_instruct = WINDOW_START_BESPOKE;
     }
   else
     Fgoto_char (w->start);
