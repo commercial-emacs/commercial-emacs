@@ -313,7 +313,7 @@ to find the list of ignores for each directory."
 (defun project--files-in-directory (dir ignores &optional files)
   (require 'find-dired)
   (require 'xref)
-  (let* ((default-directory dir)
+  (let* ((default-directory (expand-file-name (file-name-as-directory dir)))
          (command (format "%s -H . %s -type f %s -print0"
                           find-program
                           (xref--find-ignores-arguments ignores "./")
@@ -533,6 +533,7 @@ See `project-vc-extra-root-markers' for the marker value format.")
 
 (defun project--vc-list-files (dir backend extra-ignores)
   (defvar vc-git-use-literal-pathspecs)
+  (setq dir (expand-file-name (file-name-as-directory dir)))
   (pcase backend
     (`Git
      (let* ((default-directory dir)
