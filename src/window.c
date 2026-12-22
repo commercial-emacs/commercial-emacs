@@ -1923,9 +1923,8 @@ Return POS.  */)
 DEFUN ("set-window-start", Fset_window_start, Sset_window_start, 2, 3, 0,
        doc: /* Start WINDOW's display of buffer at POS.
 
-If this renders point non-visible, a non-nil NOFORCE moves point back
-into view.  Any vertical scroll set by `set-window-vscroll' is
-cancelled.
+This moves point back into view unless a non-nil NOFORCE.  Any vertical
+scroll set by `set-window-vscroll' is cancelled.
 
 Returns POS.  */)
   (Lisp_Object window, Lisp_Object pos, Lisp_Object noforce)
